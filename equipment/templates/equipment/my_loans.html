@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>自分の貸出</h1>
+<table border="1">
+    <tr>
+        <th>
+            備品名
+        </th>
+        <th>
+            貸出日
+        </th>
+        <th>
+            返却予定
+        </th>
+        <th>
+            返却状況
+        </th>
+        <th>
+            操作
+        </th>
+    </tr>
+    {% for loan in loans %}
+    <tr>
+        <td>{{ loan.equipment.name }}</td>
+        <td>{{ loan.borrowed_at|date:"Y-m-d" }}</td>
+        <td>{{ loan.due_date}}</td>
+        <td>{{ loan.returned_at|default:"貸出中"}}</td>
+        <td>
+            {% if not loan.returned_at %}
+                <form action="{% url 'equipment:return' loan.equipment.pk %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">返却</button>
+                </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4">貸出中の備品はありません。</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

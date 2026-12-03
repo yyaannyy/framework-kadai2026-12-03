@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>備品貸出管理</title>
+</head>
+<body>
+    <nav>
+        <strong>備品貸出管理</strong> |
+        <a href="{% url 'equipment:list' %}">一覧</a>
+        {% if user.is_authenticated %}
+            <span>{{ user.username }} さん</span>
+            <a href="{% url 'equipment:my_loans' %}">自分の貸出</a>
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">ログアウト</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">ログイン</a>
+        {% endif %}
+    </nav>
+    <hr>
+    {% block content %}{% endblock %}
+</body>
+</html>

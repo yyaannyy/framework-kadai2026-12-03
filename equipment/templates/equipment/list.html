@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+<form  method="get">
+    <label for="category">カテゴリ:</label>
+    <select name="category" id="category">
+        <option value="">すべて</option>
+        {% for category in categories %}
+            <option value="{{ category.id }}" {% if category.id|stringformat:"s" == request.GET.category %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">絞り込み</button>
+</form>
+<h1>備品一覧</h1>
+
+{% if user.is_authenticated %}
+<p><a href="{% url 'equipment:create' %}">＋備品を登録</a></p>
+<p><a href="{% url 'equipment:create_category' %}">＋カテゴリを登録</a></p>
+{% endif %}
+
+<table border="1" cellpadding="6">
+    <tr>
+        <th>カテゴリ</th>
+        <th>備品名</th>
+        <th>保管場所</th>
+        <th>状態</th>
+        <th>借りている人</th>
+        <th>返却予定</th>
+        <th>操作</th>
+    </tr>
+    {% for item in items %}
+    <tr>
+        <td>{{item.category|default:"-"}}</td>
+        <td>{{ item.name }}</td>
+        <td>{{ item.location }}</td>
+        <td>
+            {% if item.status == 'lent' %}
+                <span style="color:red;">{{ item.get_status_display }}</span>
+            {% else %}
+                {{ item.get_status_display }}
+            {% endif %}
+        </td>
+        <td>{{ item.current_loan.borrower.username }}</td>
+        <td>{% if item.current_loan %}
+                {% if item.current_loan.due_date < today %}
+                    <span style="color:red; font-weight: bold;" >{{ item.current_loan.due_date }}</span>
+                {% else %}
+                    {{ item.current_loan.due_date }}
+                {% endif %}
+            {% endif %}
+        </td>
+        <td>
+            {% if user.is_authenticated %}
+                {% if item.status == 'available' %}
+                    <form action="{% url 'equipment:lend' item.pk %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">貸出</button>
+                    </form>
+                {% else %}
+                    <form action="{% url 'equipment:return' item.pk %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">返却</button>
+                    </form>
+                {% endif %}
+                <a href="{% url 'equipment:update' item.pk %}">編集</a>
+                <a href="{% url 'equipment:delete' item.pk %}" style="color:red;">削除</a>
+            {% endif %}
+        </td>
+        <td>
+            <a href="{% url 'equipment:history' item.pk %}">貸出履歴</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">備品がまだ登録されていません。</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
